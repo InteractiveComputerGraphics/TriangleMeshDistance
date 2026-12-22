@@ -401,10 +401,10 @@ inline void tmd::TriangleMeshDistance::_construct()
 		const Vec3d triangle_normal = (b - a).cross(c - a).normalized();
 		this->pseudonormals_triangles[i] = triangle_normal;
 
-		// Vertex
-		const double alpha_0 = std::acos((b - a).normalized().dot((c - a).normalized()));
-		const double alpha_1 = std::acos((a - b).normalized().dot((c - b).normalized()));
-		const double alpha_2 = std::acos((b - c).normalized().dot((a - c).normalized()));
+		// Vertex (angle weighted pseudonormal; the cosine is clamped to [-1, 1], rounding could make acos return NaN)
+		const double alpha_0 = std::acos(std::min(1.0, std::max(-1.0, (b - a).normalized().dot((c - a).normalized()))));
+		const double alpha_1 = std::acos(std::min(1.0, std::max(-1.0, (a - b).normalized().dot((c - b).normalized()))));
+		const double alpha_2 = std::acos(std::min(1.0, std::max(-1.0, (b - c).normalized().dot((a - c).normalized()))));
 		this->pseudonormals_vertices[triangle[0]] += alpha_0 * triangle_normal;
 		this->pseudonormals_vertices[triangle[1]] += alpha_1 * triangle_normal;
 		this->pseudonormals_vertices[triangle[2]] += alpha_2 * triangle_normal;
